@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stok-Takip | Web denemesi</title>
+<meta name="description" content="Elektronik atölyesi için çekmece etiketli stok takip uygulamasının tarayıcıda çalışan deneme sürümü.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231F4E5F'/><path d='M3 4h10v3H3zM3 9h10v3H3z' fill='white'/></svg>">
+<style>
+:root {
+  color-scheme: light;
+  --zemin: #F4F6F7; --kagit: #fff; --yazi: #1E2A30; --soluk: #56666E; --cizgi: #CBD3D8;
+  --koyu: #1F4E5F; --acik: #E3EAED;
+  --kritik: #FFF1D0; --kritik-yazi: #7A5200; --bitti: #FADCD9; --bitti-yazi: #97261B;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--zemin); color: var(--yazi);
+  font: 16px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+main, header, footer { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; padding-top: 22px; }
+h1 { font-size: 1.35rem; margin: 0; }
+header p { margin: 0; color: var(--soluk); flex: 1 1 260px; }
+a { color: var(--koyu); }
+h2 { font-size: 1.05rem; margin: 30px 0 10px; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #4C9DB8; outline-offset: 2px; }
+
+#arama { width: 100%; margin-top: 18px; padding: 14px 16px; font-size: 1.15rem;
+  background: var(--kagit); border: 1px solid var(--cizgi); border-radius: 6px; }
+
+.sonuc { background: var(--kagit); border: 1px solid var(--cizgi); border-radius: 6px;
+  margin-top: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 10px 26px;
+  align-items: center; min-height: 104px; }
+#etiket { font-size: 2.6rem; line-height: 1.1; font-weight: 700; color: var(--koyu); }
+#bilgi { flex: 1 1 260px; min-width: 0; }
+#bilgi strong, #bilgi span { display: block; overflow-wrap: anywhere; }
+#bilgi span { color: var(--soluk); }
+form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+form[hidden] { display: none; }
+form input { width: 92px; padding: 8px 10px; border: 1px solid var(--cizgi); border-radius: 4px; background: #fff; }
+.dugme { padding: 8px 14px; background: var(--kagit); border: 1px solid var(--cizgi); border-radius: 4px; cursor: pointer; }
+.dugme:hover { background: var(--acik); }
+#uyari { flex-basis: 100%; margin: 0; color: var(--bitti-yazi); }
+#uyari:empty { display: none; }
+
+.dolap { background: var(--koyu); border-radius: 6px; padding: 14px; display: grid; gap: 12px; }
+.bolum { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: start; }
+.bolum h3 { margin: 0; color: #fff; font-size: .95rem; font-weight: 600; line-height: 34px; }
+.gozler { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.goz { height: 34px; padding: 0; font-size: .82rem; font-variant-numeric: tabular-nums;
+  background: #fff; border: 0; border-radius: 3px; cursor: pointer; }
+.goz.kritik { background: #FFDF94; }
+.goz.tukendi { background: #F4AFA8; }
+.goz.disarida { opacity: .22; }
+.goz[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: 2px; font-weight: 700; }
+.goz:focus-visible { outline: 3px solid #8FD3EA; outline-offset: 2px; }
+.lejant { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; color: var(--soluk); font-size: .9rem; }
+.lejant i { display: inline-block; width: 13px; height: 13px; border-radius: 2px; border: 1px solid var(--cizgi); margin-right: 6px; vertical-align: -1px; }
+
+table { width: 100%; border-collapse: collapse; background: var(--kagit); border: 1px solid var(--cizgi); }
+th { text-align: left; background: var(--acik); font-weight: 600; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--acik); }
+.sayi { text-align: right; font-variant-numeric: tabular-nums; }
+.yer { font-weight: 700; color: var(--koyu); white-space: nowrap; }
+#liste tr { cursor: pointer; }
+#liste tr.kritik { background: var(--kritik); }
+#liste tr.tukendi { background: var(--bitti); }
+#liste tr.secili { box-shadow: inset 4px 0 0 var(--koyu); }
+.satir-dugme { all: unset; cursor: pointer; }
+.satir-dugme:focus-visible { outline: 3px solid #4C9DB8; outline-offset: 2px; }
+.kritik .durum { color: var(--kritik-yazi); }
+.tukendi .durum { color: var(--bitti-yazi); font-weight: 600; }
+.bos { color: var(--soluk); margin: 0; }
+footer { color: var(--soluk); padding-block: 28px 40px; }
+footer p { margin: 0 0 10px; max-width: 70ch; }
+
+@media (max-width: 720px) {
+  .bolum { grid-template-columns: 1fr; gap: 4px; }
+  .bolum h3 { line-height: 1.5; }
+  .gozler { grid-template-columns: repeat(5, 1fr); }
+  .goz { height: 40px; }
+  #etiket { font-size: 2.1rem; }
+  .genis { display: none; }
+  th, td { padding: 9px 8px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stok-Takip</h1>
+  <p>Web denemesi. Stok adetleri örnektir.</p>
+  <a href="https://github.com/electrician-faceit9/Stok-Takip">Kaynak kod ve masaüstü sürümü</a>
+</header>
+
+<main>
+  <input id="arama" type="search" autocomplete="off" spellcheck="false" aria-label="Malzeme ara"
+         placeholder="Malzeme ara: 4k7, 16 MHz, barometre, A-1">
+
+  <section class="sonuc" aria-label="Sonuç">
+    <div id="etiket" aria-live="polite"></div>
+    <div id="bilgi"><strong></strong><span></span></div>
+    <form id="hareket" hidden>
+      <input id="miktar" inputmode="decimal" autocomplete="off" aria-label="Miktar" placeholder="Miktar">
+      <button class="dugme" value="Giriş">Stok girişi</button>
+      <button class="dugme" value="Çıkış">Stok çıkışı</button>
+      <button class="dugme" value="Sayım">Sayım düzeltme</button>
+    </form>
+    <p id="uyari" role="alert"></p>
+  </section>
+
+  <h2>Dolap</h2>
+  <div class="dolap" id="dolap"></div>
+  <p class="lejant">
+    <span><i style="background:#fff"></i>Yeterli</span>
+    <span><i style="background:#FFDF94"></i>Kritik</span>
+    <span><i style="background:#F4AFA8"></i>Tükendi</span>
+    <span id="ozet"></span>
+  </p>
+
+  <h2 id="liste-baslik">Malzemeler</h2>
+  <table id="tablo">
+    <thead><tr><th>Çekmece</th><th>Ürün adı</th><th class="genis">Bölüm</th>
+      <th class="sayi">Stok</th><th class="sayi genis">Min.</th><th class="genis">Durum</th></tr></thead>
+    <tbody id="liste"></tbody>
+  </table>
+
+  <h2>Hareket geçmişi</h2>
+  <p class="bos" id="gecmis-bos">Henüz hareket yok. Bir çekmece seçip stok girişi veya çıkışı yap.</p>
+  <table id="gecmis-tablo" hidden>
+    <thead><tr><th>Tarih</th><th>Çekmece</th><th class="genis">Ürün adı</th><th>İşlem</th>
+      <th class="sayi">Değişim</th><th class="sayi">Kalan</th></tr></thead>
+    <tbody id="gecmis"></tbody>
+  </table>
+</main>
+
+<footer>
+  <p>Yaptığın değişiklikler yalnızca bu tarayıcıda saklanır, başkaları görmez. Ürün ekleme, düzenleme
+     ve Excel aktarımı masaüstü sürümündedir.</p>
+  <button class="dugme" id="sifirla">Örnek verilere dön</button>
+</footer>
+
+<script src="urunler.js"></script>
+<script src="arama.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const ANAHTAR = "stok-takip-deneme";
+const yaz = (s) => String(Math.round(s * 1e4) / 1e4).replace(".", ",");
+
+let stoklar = {}, gecmis = [], secili = null;
+try {
+  const kayit = JSON.parse(localStorage.getItem(ANAHTAR));
+  if (kayit) ({ stoklar, gecmis } = kayit);
+} catch { /* depolama kapalıysa örnek verilerle devam */ }
+
+function kaydet() {
+  try { localStorage.setItem(ANAHTAR, JSON.stringify({ stoklar, gecmis })); } catch { /* yok say */ }
+}
+
+const stok = (u) => stoklar[u.kod] ?? u.stok;
+const durum = (u) => (stok(u) <= 0 ? "Tükendi" : stok(u) <= u.min_stok ? "Kritik" : "Yeterli");
+const sinif = (u) => ({ "Tükendi": "tukendi", "Kritik": "kritik", "Yeterli": "" })[durum(u)];
+
+function oge(etiket, metin = "", sinifAdi = "") {
+  const e = document.createElement(etiket);
+  e.textContent = metin;
+  e.className = sinifAdi;
+  return e;
+}
+
+function sayiOku(metin) {
+  let m = metin.trim().replace(/\s/g, "");
+  if (m.includes(",")) m = m.replace(/\./g, "").replace(",", ".");
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(m)) m = m.replace(/\./g, "");
+  if (!/^\d+(\.\d+)?$/.test(m)) throw new Error("Miktar için bir sayı yaz.");
+  return Math.round(Number(m) * 1e4) / 1e4;
+}
+
+const gozler = new Map();
+function dolabiKur() {
+  const bolumler = new Map();
+  for (const u of URUNLER) {
+    if (!bolumler.has(u.kategori)) {
+      const bolum = oge("div", "", "bolum"), kutu = oge("div", "", "gozler");
+      bolum.append(oge("h3", u.kategori), kutu);
+      $("dolap").append(bolum);
+      bolumler.set(u.kategori, kutu);
+    }
+    const goz = oge("button", u.konum);
+    goz.type = "button";
+    goz.title = u.ad;
+    goz.onclick = () => sec(u);
+    bolumler.get(u.kategori).append(goz);
+    gozler.set(u.kod, goz);
+  }
+}
+
+function sec(u) {
+  secili = secili === u ? null : u;
+  $("uyari").textContent = "";
+  $("miktar").value = "";
+  ciz();
+}
+
+function ciz() {
+  const aranan = $("arama").value.trim();
+  const bulunan = urunAra(URUNLER, aranan);
+  const kume = new Set(bulunan);
+  const [baslik, ayrinti] = $("bilgi").children;
+
+  if (secili) {
+    $("etiket").textContent = secili.konum;
+    baslik.textContent = secili.ad;
+    ayrinti.textContent = `${secili.kategori}, ${yaz(stok(secili))} adet, ${durum(secili).toLowerCase()}`;
+  } else if (!bulunan.length) {
+    $("etiket").textContent = "Yok";
+    baslik.textContent = `'${aranan}' ile eşleşen malzeme kayıtlı değil.`;
+    ayrinti.textContent = "";
+  } else if (aranan) {
+    $("etiket").textContent = `${bulunan.length} sonuç`;
+    baslik.textContent = bulunan.slice(0, 12).map((u) => u.konum).join(", ") + (bulunan.length > 12 ? " ..." : "");
+    ayrinti.textContent = "Ayrıntı için çekmeceye bas.";
+  } else {
+    $("etiket").textContent = "Ne arıyorsun?";
+    baslik.textContent = "Değer, parça kodu, işlev veya çekmece adı yaz.";
+    ayrinti.textContent = "Ya da aşağıdaki dolaptan bir çekmeceye bas.";
+  }
+  $("hareket").hidden = !secili;
+
+  for (const u of URUNLER) {
+    const goz = gozler.get(u.kod);
+    goz.className = `goz ${sinif(u)}${kume.has(u) ? "" : " disarida"}`;
+    goz.setAttribute("aria-pressed", u === secili);
+    goz.setAttribute("aria-label", `${u.konum}, ${u.ad}, ${durum(u)}`);
+  }
+
+  $("liste").replaceChildren(...bulunan.map((u) => {
+    const tr = oge("tr", "", `${sinif(u)}${u === secili ? " secili" : ""}`);
+    const yer = oge("td", "", "yer"), dugme = oge("button", u.konum, "satir-dugme");
+    dugme.type = "button";
+    yer.append(dugme);
+    tr.append(yer, oge("td", u.ad), oge("td", u.kategori, "genis"), oge("td", yaz(stok(u)), "sayi"),
+      oge("td", yaz(u.min_stok), "sayi genis"), oge("td", durum(u), "durum genis"));
+    tr.onclick = () => {
+      if (secili !== u) sec(u);
+      $("arama").scrollIntoView({ block: "start" });
+    };
+    return tr;
+  }));
+  $("tablo").hidden = !bulunan.length;
+  $("liste-baslik").textContent = `Malzemeler (${bulunan.length})`;
+
+  const say = (d) => URUNLER.filter((u) => durum(u) === d).length;
+  $("ozet").textContent = `${URUNLER.length} ürün, ${say("Kritik")} kritik, ${say("Tükendi")} tükendi`;
+
+  $("gecmis-bos").hidden = gecmis.length > 0;
+  $("gecmis-tablo").hidden = !gecmis.length;
+  $("gecmis").replaceChildren(...gecmis.map((h) => {
+    const tr = oge("tr");
+    tr.append(oge("td", h.tarih), oge("td", h.konum, "yer"), oge("td", h.ad, "genis"), oge("td", h.tur),
+      oge("td", (h.fark > 0 ? "+" : "") + yaz(h.fark), "sayi"), oge("td", yaz(h.kalan), "sayi"));
+    return tr;
+  }));
+}
+
+$("arama").addEventListener("input", () => {
+  const bulunan = urunAra(URUNLER, $("arama").value.trim());
+  secili = $("arama").value.trim() && bulunan.length === 1 ? bulunan[0] : null;
+  $("uyari").textContent = "";
+  $("miktar").value = "";
+  ciz();
+});
+
+$("hareket").addEventListener("submit", (olay) => {
+  olay.preventDefault();
+  const tur = olay.submitter?.value ?? "Giriş";
+  try {
+    const miktar = sayiOku($("miktar").value);
+    const once = stok(secili);
+    if (tur !== "Sayım" && miktar === 0) throw new Error("Miktar sıfırdan büyük olmalı.");
+    const kalan = tur === "Sayım" ? miktar : tur === "Giriş" ? once + miktar : once - miktar;
+    if (kalan < 0) throw new Error(`Stok yetersiz. Mevcut: ${yaz(once)} adet`);
+    stoklar[secili.kod] = Math.round(kalan * 1e4) / 1e4;
+    gecmis.unshift({
+      tarih: new Date().toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" }),
+      konum: secili.konum, ad: secili.ad, tur, fark: kalan - once, kalan,
+    });
+    gecmis.length = Math.min(gecmis.length, 100);
+    kaydet();
+    $("uyari").textContent = "";
+    $("miktar").value = "";
+    ciz();
+  } catch (hata) {
+    $("uyari").textContent = hata.message;
+  }
+});
+
+$("sifirla").onclick = () => {
+  if (!confirm("Yaptığın stok hareketleri silinip örnek veriler geri gelsin mi?")) return;
+  stoklar = {}; gecmis = []; secili = null;
+  kaydet();
+  ciz();
+};
+
+dolabiKur();
+ciz();
+</script>
+</body>
+</html>

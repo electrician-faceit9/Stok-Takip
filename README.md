@@ -2,6 +2,8 @@
 
 Elektronik atölyesi için Python ile yazılmış masaüstü stok takip uygulaması. Aradığın malzemeyi yazarsın, uygulama hangi çekmecede olduğunu ve kaç adet kaldığını gösterir.
 
+**[Tarayıcıda dene](https://electrician-faceit9.github.io/Stok-Takip/)** (kurulum gerekmez, telefonda da açılır)
+
 ![Arama sonucu](ekran/arama.png)
 
 ## Neden yapıldı?
@@ -19,7 +21,13 @@ Stajda ürün takibi Excel'de satır satır yapılıyordu. Bir malzemenin olup o
 
 ![Ürün listesi](ekran/liste.png)
 
-## Kurulum
+## Web denemesi
+
+[![Web denemesi](ekran/web.png)](https://electrician-faceit9.github.io/Stok-Takip/)
+
+Uygulamaya göz atmak isteyenler için hazırlanan sürümdür. Aynı malzeme listesini ve arama kurallarını kullanır, stok hareketi de denenebilir. Değişiklikler yalnızca ziyaretçinin kendi tarayıcısında saklanır. Ürün ekleme, düzenleme ve Excel aktarımı masaüstü sürümündedir.
+
+## Masaüstü sürümünün kurulumu
 
 Python 3.9 veya üzeri gerekir.
 
@@ -52,6 +60,7 @@ python urun_takip.py
 3. **Akıllı arama:** Elektronik değerlerin farklı yazımları tek biçime çevrildi. `1R` aranınca `0.1R` gibi yanlış eşleşmelerin gelmesi önlendi.
 4. **Malzeme listesinin düzenlenmesi:** Dirençler sık kullanılan değerlerle değiştirildi. Sensör bölümü, otopilot ve İHA güç dağıtım kartlarında kullanılan parçalarla dolduruldu. Örnek stoklar eklendi.
 5. **Yeni parçalar:** MPU-6050, ADXL375, ESP32-C3 SuperMini ve benzerleri eklendi. Eski veritabanları, kayıtlar silinmeden güncellenir hale getirildi.
+6. **Web denemesi:** Uygulamanın kurulum yapmadan görülebilmesi için tarayıcıda çalışan bir sürüm hazırlandı ve GitHub Pages ile yayınlandı.
 
 ## Kullanılan teknolojiler
 
@@ -59,6 +68,7 @@ python urun_takip.py
 - **Tkinter:** arayüz
 - **SQLite:** veritabanı
 - **openpyxl:** Excel okuma ve yazma
+- **HTML, CSS, JavaScript:** web denemesi (`docs/` klasörü)
 
 ## Veriler ve yedekleme
 
