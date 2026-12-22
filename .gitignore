@@ -1,0 +1,11 @@
+# Yerel veriler
+*.db
+*.db-journal
+*.xlsx
+
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.spec
